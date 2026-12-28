@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Тени Зимнего Разлома</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800;900&family=Cormorant+Garamond:wght@600;700&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Подключение таблиц стилей относительными путями для GitHub Pages -->
+  <link rel="stylesheet" href="style.css?v=2" />
+  <link rel="stylesheet" href="plates.css?v=3" />
+</head>
+<body>
+  <div id="desktop-backdrop"></div>
+
+  <div id="app-container">
+    <!-- Двухканальная музыка (кроссфейд) + SFX -->
+    <audio id="bg-music" loop preload="auto"></audio>
+    <audio id="bg-music-b" loop preload="auto"></audio>
+    <audio id="sfx-audio" preload="auto"></audio>
+
+    <div id="particles-layer" aria-hidden="true"></div>
+    <button id="audio-toggle" class="icon-btn hidden" aria-label="Звук">🔊</button>
+
+    <!-- ЭКРАН 1: Пароль -->
+    <section id="screen-auth" class="screen active">
+      <div class="auth-card">
+        <div class="snowflake-decor">❄️</div>
+        <h1 class="title-serif">Тени Зимнего Разлома</h1>
+        <p class="subtitle">Привет, Маруся. Введи секретный код с новогодней открытки, чтобы открыть портал.</p>
+        <input type="text" id="password-input" placeholder="Введи пароль..." autocomplete="off" />
+        <!-- УДАЛИ ЭТУ КНОПКУ ПЕРЕД ОТПРАВКОЙ МАРУСЕ -->
+        <button type="button" id="hint-code-btn" class="code-hint-btn">Подставить код: GIFT2027</button>
+        <p id="auth-error" class="error-text hidden">Неверный код. Проверь карточку от Тайного Санты ✨</p>
+        <button id="auth-submit" class="btn-primary">Открыть портал</button>
+      </div>
+    </section>
+
+    <!-- ЭКРАН 3D КРИОКУЛА -->
+    <section id="screen-cryo-loader" class="screen">
+      <div class="loading-box">
+        <div class="cryo-3d-stage">
+          <div class="cryo-3d-glow"></div>
+          <div id="cryo-3d-object" class="cryo-3d-object"></div>
+          <div class="cryo-orbit-ring">
+            <div class="orbit-gem"></div>
+            <div class="orbit-gem"></div>
+            <div class="orbit-gem"></div>
+            <div class="orbit-gem"></div>
+          </div>
+        </div>
+        <h2 class="cryo-loader-heading">Резонанс Криокула...</h2>
+        <p id="cryo-loader-hint" class="cryo-loader-hint">Пробуждаем энергию Зимнего Разлома...</p>
+        <div class="progress-bar-wrap">
+          <div id="cryo-loader-fill" class="progress-fill"></div>
+        </div>
+        <div id="cryo-loader-percent" class="progress-percent">0%</div>
+      </div>
+    </section>
+
+    <!-- ЭКРАН ДИСКЛЕЙМЕРА -->
+    <section id="screen-disclaimer" class="screen">
+      <div class="disclaimer-card">
+        <div class="disclaimer-icon">✨</div>
+        <h2 class="disclaimer-title">Дисклеймер</h2>
+        <div class="disclaimer-divider"></div>
+        <p class="disclaimer-text">
+          Эта история создана специально для <strong>Маруси</strong> в единственном экземпляре к Новому 2027 году. Все миры, разломы и совпадения здесь подчиняются только магии праздника и твоим выборам.
+        </p>
+        <p class="disclaimer-note">
+          <strong>Важно:</strong> в процессе прохождения игра попросит тебя открыть физические подарки из коробки. Не открывай свёртки раньше времени! 🎁
+        </p>
+        <button id="disclaimer-accept-btn" class="btn-primary">Понятно, открыть обложку ❄️</button>
+      </div>
+    </section>
+
+    <!-- ЭКРАН 2: Загрузка главы (Пролог / Акт I / Акт II) -->
+    <section id="screen-loading" class="screen">
+      <div id="loading-poster" class="loading-poster"></div>
+      <div class="loading-screen__fade"></div>
+      <div class="loading-screen__footer">
+        <p id="loading-tip" class="loading-tip">Совет: твои ответы влияют на реакцию спутников и атмосферу истории.</p>
+        <div class="load-ring-wrap">
+          <svg class="load-ring" viewBox="0 0 120 120" aria-hidden="true">
+            <defs>
+              <linearGradient id="load-ring-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#f5c96b" />
+                <stop offset="100%" stop-color="#3fd6a0" />
+              </linearGradient>
+            </defs>
+            <circle class="load-ring__track" cx="60" cy="60" r="52"></circle>
+            <circle id="load-ring-arc" class="load-ring__arc" cx="60" cy="60" r="52" stroke="url(#load-ring-grad)"></circle>
+          </svg>
+          <div id="progress-percent" class="load-ring__percent">0%</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ЭКРАН 3: Обложка -->
+    <section id="screen-cover" class="screen">
+      <div id="cover-bg" class="cover-bg-layer"></div>
+      <div class="cover-bottom-fade"></div>
+      <div class="cover-content">
+        <div class="top-resources">
+          <div class="res-badge"><span id="cups-count">3</span> ☕</div>
+          <div class="res-badge"><span id="diamonds-count">150</span> 💎</div>
+        </div>
+        <div class="cover-footer">
+          <span class="season-tag">СПЕЦВЫПУСК • НОВЫЙ ГОД 2027</span>
+          <p class="cover-desc">Когда привычное утро трескается по швам, только ты решаешь, кому править этими мирами.</p>
+          <button id="start-game-btn" class="btn-play">
+            ИГРАТЬ <span class="cost-pill">1 ☕</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ЭКРАН 4: Игровой экран -->
+    <section id="screen-game" class="screen">
+      <div id="game-bg-prev"></div>
+      <div id="game-bg"></div>
+      <video id="game-bg-video" class="hidden" playsinline webkit-playsinline x5-playsinline muted autoplay preload="auto"></video>
+      <video id="game-bg-video-b" class="hidden" playsinline webkit-playsinline x5-playsinline muted autoplay preload="auto"></video>
+      <div id="altar-sparks-layer" aria-hidden="true"></div>
+      <div id="bg-transition-fade"></div>
+      <div id="crimson-vignette" aria-hidden="true"></div>
+      <div id="fx-flash" aria-hidden="true"></div>
+
+      <button id="story-pause-btn" aria-label="Пауза">❚❚</button>
+
+      <!-- Спрайты -->
+      <img id="game-monster" class="hidden" alt="Гончая Арктуруса" />
+      <img id="game-victor" class="hidden" alt="Виктор" />
+      <img id="game-lucifer" class="hidden" alt="Люцифер" />
+      <img id="game-david" class="hidden" alt="Давид" />
+      <div id="game-marusya" class="hidden">
+        <img id="game-outfit" alt="Маруся" />
+      </div>
+
+      <!-- Видео кошмара и катсцен -->
+      <video id="nightmare-video" class="hidden" playsinline webkit-playsinline x5-playsinline preload="auto"></video>
+      <button id="skip-cutscene-btn" class="skip-cutscene-btn" type="button">Пропустить катсцену?</button>
+      <div id="game-blackout" class="hidden"></div>
+
+      <!-- Баннер начала главы -->
+      <div id="act-banner" class="hidden">
+        <div class="act-banner-content">
+          <span id="act-banner-num" class="act-num">ПРОЛОГ</span>
+          <h2 id="act-banner-name" class="act-name title-serif">ТРЕЩИНА РАЗЛИВА</h2>
+          <div class="act-line"></div>
+          <button id="begin-act-btn" class="btn-primary">Начать ❄️</button>
+        </div>
+      </div>
+
+      <!-- Кино-заставка старта Актов -->
+      <div id="act1-intro-cinema">
+        <span class="cinema-kicker">АКТ I</span>
+        <h2 class="cinema-title">Серебро, Пески и Осколок Жизни</h2>
+        <div class="cinema-line"></div>
+      </div>
+
+      <!-- Плашка локации / события / воспоминания -->
+      <div id="location-title-overlay" aria-hidden="true">
+        <div class="location-plate">
+          <p id="location-title-subtitle" class="location-plate__subtitle hidden"></p>
+          <h2 id="location-title-text" class="location-plate__title">Криополис</h2>
+          <div class="location-plate__line"></div>
+        </div>
+      </div>
+
+      <!-- Мини-игра «Печать Пирамиды» -->
+      <div id="pyramid-minigame-overlay" aria-hidden="true">
+        <h3 class="pmg-title">Печать Пирамиды</h3>
+        <p class="pmg-subtitle">Выровняй все три рунических кольца по золотому лучу сверху, чтобы рассеять барьер Разлома.</p>
+        <div class="pmg-gems">
+          <span id="pmg-gem-0" class="pmg-gem"></span>
+          <span id="pmg-gem-1" class="pmg-gem"></span>
+          <span id="pmg-gem-2" class="pmg-gem"></span>
+        </div>
+        <div id="pmg-play-area" style="display:flex;flex-direction:column;align-items:center;">
+          <div class="pmg-stage">
+            <div class="pmg-beam"></div>
+            <div id="pmg-ring-0" class="pmg-ring pmg-ring-0" data-ring="0" title="Внешнее кольцо"></div>
+            <div id="pmg-ring-1" class="pmg-ring pmg-ring-1" data-ring="1" title="Среднее кольцо"></div>
+            <div id="pmg-ring-2" class="pmg-ring pmg-ring-2" data-ring="2" title="Внутреннее кольцо"></div>
+            <div class="pmg-core">
+              <img id="pmg-core-icon" alt="Осколок Жизни" />
+            </div>
+          </div>
+          <div class="pmg-controls">
+            <button type="button" class="pmg-btn" data-rotate="0">Внешнее ↻</button>
+            <button type="button" class="pmg-btn" data-rotate="1">Среднее ↻</button>
+            <button type="button" class="pmg-btn" data-rotate="2">Внутреннее ↻</button>
+          </div>
+          <p class="pmg-hint">Внешнее кольцо увлекает за собой среднее, среднее — внутреннее. Внутреннее вращается свободно.</p>
+        </div>
+        <div id="pmg-victory-area" class="pmg-victory hidden">
+          <img id="pmg-victory-icon" alt="Осколок Жизни" />
+          <h4 class="title-serif" style="font-size:24px;color:var(--gold);">Осколок Жизни получен!</h4>
+          <p style="font-size:12.5px;color:#dce4fa;max-width:270px;line-height:1.5;">Печать сломана. Древний кристалл откликается на твою Первородную Искру.</p>
+          <button type="button" id="pmg-claim-btn" class="btn-primary" style="max-width:240px;">Забрать Осколок ✨</button>
+        </div>
+      </div>
+
+      <!-- Кнопки выбора / QTE -->
+      <div id="game-choices" class="hidden"></div>
+
+      <!-- Диалоговое окно -->
+      <div id="game-dialogue" class="is-narration">
+        <span class="dlg-corner dlg-tl" aria-hidden="true"></span>
+        <span class="dlg-corner dlg-tr" aria-hidden="true"></span>
+        <span class="dlg-corner dlg-bl" aria-hidden="true"></span>
+        <span class="dlg-corner dlg-br" aria-hidden="true"></span>
+        <div class="speaker-plate">
+          <span class="speaker-plate__frame" aria-hidden="true"></span>
+          <span class="speaker-plate__tail" aria-hidden="true"></span>
+          <div id="game-speaker" class="hidden">Маруся</div>
+        </div>
+        <div id="game-text">Нажмите, чтобы начать...</div>
+        <div id="dialogue-hint">Нажмите в любом месте для продолжения ▶</div>
+      </div>
+    </section>
+
+    <!-- Выбор акта -->
+    <div id="act-select-overlay" class="act-select-overlay" aria-hidden="true">
+      <div class="act-select-modal" role="dialog" aria-modal="true">
+        <button id="act-select-close" class="act-select-close" aria-label="Закрыть">✕</button>
+        <h2 id="act-select-title" class="act-select-title">Выбор акта</h2>
+        <p class="act-select-subtitle">Тени Зимнего Разлома</p>
+        <div id="act-select-list" class="act-select-list"></div>
+      </div>
+    </div>
+
+    <!-- Возврат в игру -->
+    <div id="resume-overlay" class="resume-overlay" aria-hidden="true">
+      <div class="resume-modal" role="dialog" aria-modal="true">
+        <h2 class="resume-title title-serif">С возвращением ✨</h2>
+        <p class="resume-subtitle">Найдено сохранение. Продолжим путь?</p>
+        <div class="resume-btn-list">
+          <button id="resume-continue-btn" class="pause-action-btn primary">Продолжить</button>
+          <button id="resume-choose-act-btn" class="pause-action-btn">Выбрать акт ❄️</button>
+          <button id="resume-restart-btn" class="pause-action-btn danger">Начать заново</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Меню паузы -->
+    <div id="pause-menu-overlay" aria-hidden="true">
+      <div class="pause-modal">
+        <div id="pause-main-view">
+          <h3 class="pause-title">Пауза</h3>
+          <p class="pause-subtitle">Прогресс сохраняется автоматически ✨</p>
+          <div class="pause-btn-list">
+            <button id="pm-resume-btn" class="pause-action-btn primary">Продолжить</button>
+            <button id="pm-wardrobe-btn" class="pause-action-btn hidden">Гардероб 👗</button>
+            <button id="pm-choose-act-btn" class="pause-action-btn">Выбрать акт ❄️</button>
+            <button id="pm-settings-btn" class="pause-action-btn">Настройки ⚙️</button>
+            <button id="pm-to-cover-btn" class="pause-action-btn">В главное меню 🏠</button>
+            <button id="pm-reset-btn" class="pause-action-btn danger">Сбросить сохранение</button>
+          </div>
+        </div>
+        <div id="pause-settings-view" class="hidden">
+          <h3 class="pause-title">Настройки</h3>
+          <p class="pause-subtitle">Звук и атмосфера игры</p>
+          <div class="pause-settings-box">
+            <div class="setting-row">
+              <div class="setting-label">
+                <span>Громкость музыки</span>
+                <span id="pm-vol-value">60%</span>
+              </div>
+              <input type="range" id="pm-vol-slider" class="volume-slider" min="0" max="100" value="60" />
+            </div>
+            <div class="setting-row">
+              <button id="pm-mute-toggle" class="pause-action-btn" style="padding:10px;">Звук: Включён 🔊</button>
+            </div>
+            <div class="setting-row">
+              <button id="pm-effects-toggle" class="pause-action-btn" style="padding:10px;">Режим для телефона (без лагов): Выкл ✨</button>
+            </div>
+            <div class="setting-row">
+              <button id="pm-update-game-btn" class="pause-action-btn" style="padding:10px;">Обновить игру 🔄</button>
+            </div>
+          </div>
+          <button id="pm-back-btn" class="pause-action-btn primary">Назад</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Завершение Пролога / Акта I / Акта II -->
+    <div id="chapter-complete-overlay" class="chapter-complete-overlay" aria-hidden="true">
+      <div class="chapter-complete-modal" role="dialog" aria-modal="true">
+        <img id="chapter-end-icon" class="act1-end-icon hidden" alt="Осколок Жизни" />
+        <p id="chapter-end-kicker" class="chapter-complete-kicker">Глава завершена</p>
+        <h2 id="chapter-end-title" class="chapter-complete-title title-serif">Пролог · Трещина Разлива</h2>
+        <div class="chapter-complete-line"></div>
+        <p id="chapter-end-text" class="chapter-complete-text"></p>
+        <button id="chapter-complete-primary" class="btn-primary">Перейти к Акту I</button>
+        <button id="chapter-complete-secondary" class="chapter-complete-skip">На обложку</button>
+      </div>
+    </div>
+
+    <div id="story-toast" class="story-toast" role="status" aria-live="polite"></div>
+  </div>
+
+  <!-- Сценарии, модули логики и ядро подключены строго по порядку без async -->
+  <script src="prolog.js?v=3"></script>
+  <script src="prolog-logic.js?v=1"></script>
+  <script src="act1.js?v=2"></script>
+  <script src="act1-logic.js?v=1"></script>
+  <script src="act2.js?v=3"></script>
+  <script src="act2-scene3.js?v=2"></script>
+  <script src="act2-scene4.js?v=1"></script>
+  <script src="act2-scene5.js?v=1"></script>
+  <script src="act2-scene6.js?v=1"></script>
+  <script src="act2-scene7.js?v=1"></script>
+  <script src="act2-logic.js?v=3"></script>
+  <script src="engine.js?v=5"></script>
+</body>
+</html>
